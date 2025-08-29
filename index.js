@@ -5,15 +5,25 @@ const app = express();
 app.use(bodyParser.json());
 
 // Hardcoded user details (replace with yours)
-const FULL_NAME = "john_doe";   // lowercase full name
-const DOB = "17091999";         // ddmmyyyy
-const EMAIL = "john@xyz.com";
-const ROLL_NUMBER = "ABCD123";
+const FULL_NAME = "bhumika_roy";   // lowercase full name
+const DOB = "25032003";            // ddmmyyyy
+const EMAIL = "bhumika0325@gmail.com";
+const ROLL_NUMBER = "22BCE1171";
+
+// Helper function for concat_string
+function buildConcatString(alphabets) {
+  return alphabets
+    .join("")
+    .split("")
+    .reverse()
+    .map((ch, idx) => (idx % 2 === 0 ? ch.toUpperCase() : ch.toLowerCase()))
+    .join("");
+}
 
 // POST /bfhl route
 app.post("/bfhl", (req, res) => {
   try {
-    const data = req.body.data;
+    const { data } = req.body;
 
     if (!Array.isArray(data)) {
       return res.status(400).json({
@@ -22,14 +32,14 @@ app.post("/bfhl", (req, res) => {
       });
     }
 
-    let even_numbers = [];
     let odd_numbers = [];
+    let even_numbers = [];
     let alphabets = [];
     let special_characters = [];
     let sum = 0;
 
     data.forEach(item => {
-      if (/^\d+$/.test(item)) {
+      if (/^-?\d+$/.test(item)) { // check if number (allows negative)
         let num = parseInt(item, 10);
         if (num % 2 === 0) {
           even_numbers.push(item);
@@ -44,15 +54,9 @@ app.post("/bfhl", (req, res) => {
       }
     });
 
-    // reverse + alternating caps
-    let concat_string = alphabets
-      .join("")
-      .split("")
-      .reverse()
-      .map((ch, idx) => (idx % 2 === 0 ? ch.toUpperCase() : ch.toLowerCase()))
-      .join("");
+    const concat_string = buildConcatString(alphabets);
 
-    return res.status(200).json({
+    res.status(200).json({
       is_success: true,
       user_id: `${FULL_NAME}_${DOB}`,
       email: EMAIL,
@@ -65,18 +69,14 @@ app.post("/bfhl", (req, res) => {
       concat_string
     });
   } catch (error) {
-    return res.status(500).json({
-      is_success: false,
-      message: "Internal Server Error",
-      error: error.message
-    });
+    res.status(500).json({ is_success: false, error: error.message });
   }
 });
 
 // GET /bfhl route (for browser check)
 app.get("/bfhl", (req, res) => {
   res.json({
-    message: "GET /bfhl is working 🚀",
+    message: "GET /bfhl is working ",
     hint: "Use POST /bfhl with { data: [...] } to test full functionality"
   });
 });
