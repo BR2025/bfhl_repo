@@ -73,9 +73,17 @@ app.post("/bfhl", (req, res) => {
   }
 });
 
+// GET /bfhl route (for browser check)
+app.get("/bfhl", (req, res) => {
+  res.json({
+    message: "GET /bfhl is working 🚀",
+    hint: "Use POST /bfhl with { data: [...] } to test full functionality"
+  });
+});
+
 // health check
 app.get("/", (req, res) => {
-  res.send("BFHL API is running 🚀");
+  res.send("BFHL API is running ");
 });
 
 const PORT = process.env.PORT || 3000;
